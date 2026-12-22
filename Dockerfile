@@ -1,11 +1,8 @@
-syntax=docker/dockerfile:1
-
-Zee Clip Harbor: single-file cloud deployment.
-
-Source is embedded as a compressed archive; no private credentials are included.
-
+# syntax=docker/dockerfile:1
 FROM node:22-bookworm-slim AS jsruntime
 FROM python:3.12-slim-bookworm
+
+
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates libstdc++6 && rm -rf /var/lib/apt/lists/*
 COPY --from=jsruntime /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
@@ -557,8 +554,9 @@ BgBuAQAAsJYAAAAA
 '''
 payload = base64.b64decode(encoded)
 assert hashlib.sha256(payload).hexdigest() == '04af27c1b600739fe3e929ba7453046c3430589ed1ed06a44d047db8c4258eb2', 'Embedded source checksum mismatch'
+
 with zipfile.ZipFile(io.BytesIO(payload)) as z:
-z.extractall('/app')
+    z.extractall('/app')
 PYTHON
 RUN python /tmp/restore_zee.py && rm /tmp/restore_zee.py && pip install --no-cache-dir -r requirements.txt && python -m unittest discover -s tests
 RUN useradd --system --create-home --shell /usr/sbin/nologin clipharbor
